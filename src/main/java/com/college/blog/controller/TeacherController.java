@@ -5,8 +5,9 @@ import com.college.blog.entity.Note;
 import com.college.blog.entity.User;
 import com.college.blog.repository.AssignmentRepository;
 import com.college.blog.repository.NoteRepository;
-import jakarta.servlet.http.HttpSession;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.college.blog.service.CurrentUserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,95 +25,70 @@ import java.util.List;
 @RequestMapping("/teacher")
 public class TeacherController {
 
-    @Autowired
-    private NoteRepository noteRepository;
+    private static final Logger log = LoggerFactory.getLogger(TeacherController.class);
 
-    @Autowired
-    private AssignmentRepository assignmentRepository;
+    private final NoteRepository noteRepository;
+    private final AssignmentRepository assignmentRepository;
+    private final CurrentUserService currentUserService;
 
-    // Show the Teacher Dashboard
+    public TeacherController(NoteRepository noteRepository, AssignmentRepository assignmentRepository,
+                             CurrentUserService currentUserService) {
+        this.noteRepository = noteRepository;
+        this.assignmentRepository = assignmentRepository;
+        this.currentUserService = currentUserService;
+    }
+
     @GetMapping("/dashboard")
-    public String dashboard(HttpSession session, Model model) {
-        User user = (User) session.getAttribute("loggedInUser");
-        if (user == null || !"TEACHER".equals(user.getRole())) return "redirect:/login";
-        
-        model.addAttribute("teacher", user);
+    public String dashboard(Model model) {
+        model.addAttribute("teacher", currentUserService.currentUser());
         return "teacher-dashboard";
     }
 
-    // Show the Assignments Page
     @GetMapping("/assignments")
-    public String manageAssignments(HttpSession session, Model model) {
-        User user = (User) session.getAttribute("loggedInUser");
-        if (user == null || !"TEACHER".equals(user.getRole())) return "redirect:/login";
-
+    public String manageAssignments(Model model) {
         model.addAttribute("assignments", assignmentRepository.findAll());
         return "teacher-assignments";
     }
 
-    // Create a new assignment
     @PostMapping("/assignments/create")
     public String createAssignment(@RequestParam("title") String title,
                                    @RequestParam(value = "description", required = false) String description,
                                    @RequestParam(value = "dueDate", required = false)
-                                   @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dueDate,
-                                   HttpSession session) {
-        User user = (User) session.getAttribute("loggedInUser");
-        if (user == null || !"TEACHER".equals(user.getRole())) return "redirect:/login";
-
+                                   @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dueDate) {
         Assignment assignment = new Assignment();
         assignment.setTitle(title);
         assignment.setDescription(description);
         assignment.setDueDate(dueDate);
-        assignment.setTeacher(user);
+        assignment.setTeacher(currentUserService.currentUser());
         assignmentRepository.save(assignment);
-
         return "redirect:/teacher/assignments";
     }
 
-    // Show the Notes Management Page
     @GetMapping("/notes")
-    public String manageNotes(HttpSession session, Model model) {
-        User user = (User) session.getAttribute("loggedInUser");
-        if (user == null || !"TEACHER".equals(user.getRole())) return "redirect:/login";
-
-        // Fetch all notes from the database and pass to HTML
+    public String manageNotes(Model model) {
         List<Note> notes = noteRepository.findAll();
         model.addAttribute("notes", notes);
-        
         return "teacher-notes";
     }
 
-    // Handle Note File Upload
     @PostMapping("/notes/upload")
     public String uploadNote(@RequestParam("title") String title,
-                             @RequestParam("file") MultipartFile file,
-                             HttpSession session) {
-        User user = (User) session.getAttribute("loggedInUser");
-        if (user == null || !"TEACHER".equals(user.getRole())) return "redirect:/login";
-
-		try {
-			// Define the path to the uploads folder
-			String uploadDir = System.getProperty("user.dir") + "/uploads/";
-			Files.createDirectories(Paths.get(uploadDir));
-
-			// Save the physical file
-			String fileName = Paths.get(file.getOriginalFilename()).getFileName().toString();
-			Path filePath = Paths.get(uploadDir).resolve(fileName);
+                             @RequestParam("file") MultipartFile file) {
+        try {
+            String uploadDir = System.getProperty("user.dir") + "/uploads/";
+            Files.createDirectories(Paths.get(uploadDir));
+            String fileName = Paths.get(file.getOriginalFilename()).getFileName().toString();
+            Path filePath = Paths.get(uploadDir).resolve(fileName);
             Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
-            // Save the record in the MySQL Database
             Note note = new Note();
             note.setTitle(title);
             note.setFileName(fileName);
-            note.setTeacher(user);
+            note.setTeacher(currentUserService.currentUser());
             noteRepository.save(note);
-
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Failed to upload note '{}'", title, e);
         }
-
-        // Refresh the page
         return "redirect:/teacher/notes";
     }
 }

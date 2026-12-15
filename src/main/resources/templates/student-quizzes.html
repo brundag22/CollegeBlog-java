@@ -1,36 +1,36 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head><title>Quizzes</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"></head>
-<body class="bg-light">
-    <nav class="navbar navbar-dark bg-dark"><div class="container-fluid"><span class="navbar-brand">Quizzes</span><a href="/student/dashboard" class="btn btn-outline-light btn-sm">Back</a></div></nav>
-    <div class="container mt-4">
-        <div class="row">
-            <div class="col-md-6" th:each="quiz : ${quizzes}">
-                <div class="card shadow mb-3"><div class="card-body">
-                    <h5 th:text="${quiz.title}"></h5>
-                    <p class="fw-bold" th:text="${quiz.question}"></p>
-                    <form action="/student/quizzes/submit" method="post">
-                        <input type="hidden" name="quizId" th:value="${quiz.id}">
-                        <div class="form-check"><input class="form-check-input" type="radio" name="answer" value="A" required> <label class="form-check-label" th:text="${quiz.optionA}"></label></div>
-                        <div class="form-check"><input class="form-check-input" type="radio" name="answer" value="B"> <label class="form-check-label" th:text="${quiz.optionB}"></label></div>
-                        <div class="form-check"><input class="form-check-input" type="radio" name="answer" value="C"> <label class="form-check-label" th:text="${quiz.optionC}"></label></div>
-                        <div class="form-check mb-3"><input class="form-check-input" type="radio" name="answer" value="D"> <label class="form-check-label" th:text="${quiz.optionD}"></label></div>
-                        <button type="submit" class="btn btn-warning w-100">Submit Answer</button>
-                    </form>
-                </div></div>
-            </div>
-        </div>
+f!DOCTYPE html>
+fhtml xmlns:th="http://www.thymeleaf.org">
+fhead>ftitle>Quizzesf/title>flink href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">f/head>
+fbody class="bg-light">
+    fnav class="navbar navbar-dark bg-dark">fdiv class="container-fluid">fspan class="navbar-brand">Quizzesf/span>fa href="/student/dashboard" class="btn btn-outline-light btn-sm">Backf/a>f/div>f/nav>
+    fdiv class="container mt-4">
+        fdiv class="row">
+            fdiv class="col-md-6" th:each="quiz : ${quizzes}">
+                fdiv class="card shadow mb-3">fdiv class="card-body">
+                    fh5 th:text="${quiz.title}">f/h5>
+                    fp class="fw-bold" th:text="${quiz.question}">f/p>
+                    fform action="/student/quizzes/submit" method="post">
+                        finput type="hidden" name="quizId" th:value="${quiz.id}">
+                        fdiv class="form-check">finput class="form-check-input" type="radio" name="answer" value="A" required> flabel class="form-check-label" th:text="${quiz.optionA}">f/label>f/div>
+                        fdiv class="form-check">finput class="form-check-input" type="radio" name="answer" value="B"> flabel class="form-check-label" th:text="${quiz.optionB}">f/label>f/div>
+                        fdiv class="form-check">finput class="form-check-input" type="radio" name="answer" value="C"> flabel class="form-check-label" th:text="${quiz.optionC}">f/label>f/div>
+                        fdiv class="form-check mb-3">finput class="form-check-input" type="radio" name="answer" value="D"> flabel class="form-check-label" th:text="${quiz.optionD}">f/label>f/div>
+                        fbutton type="submit" class="btn btn-warning w-100">Submit Answerf/button>
+                    f/form>
+                f/div>f/div>
+            f/div>
+        f/div>
         
-        <h5 class="mt-4">My Results</h5>
-        <table class="table table-bordered bg-white">
-            <thead class="table-dark"><tr><th>Quiz</th><th>Score</th></tr></thead>
-            <tbody>
-                <tr th:each="r : ${results}">
-                    <td th:text="${r.quiz.title}"></td>
-                    <td th:text="${r.score} + '%'"></td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-</body>
-</html>
+        fh5 class="mt-4">My Resultsf/h5>
+        ftable class="table table-bordered bg-white">
+            fthead class="table-dark">ftr>fth>Quizf/th>fth>Scoref/th>f/tr>f/thead>
+            ftbody>
+                ftr th:each="r : ${results}">
+                    ftd th:text="${r.quiz.title}">f/td>
+                    ftd th:text="${r.score} + '%'">f/td>
+                f/tr>
+            f/tbody>
+        f/table>
+    f/div>
+f/body>
+f/html>

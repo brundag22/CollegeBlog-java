@@ -12,7 +12,7 @@
             <span class="navbar-brand mb-0 h1">College Blog - Manage Notes</span>
             <div>
                 <a href="/teacher/dashboard" class="btn btn-outline-light btn-sm me-2">Back to Dashboard</a>
-                <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+                <form th:action="@{/logout}" method="post" class="m-0 d-inline"><button type="submit" class="btn btn-outline-danger btn-sm">Logout</button></form>
             </div>
         </div>
     </nav>
@@ -26,7 +26,7 @@
             </div>
             <div class="card-body">
                 <!-- enctype="multipart/form-data" is strictly required for file uploads -->
-                <form action="/teacher/notes/upload" method="post" enctype="multipart/form-data">
+                <form th:action="@{/teacher/notes/upload}" method="post" enctype="multipart/form-data">
                     <div class="row">
                         <div class="col-md-5 mb-3">
                             <label class="form-label">Note Title (e.g. Chapter 1 - Data Structures)</label>

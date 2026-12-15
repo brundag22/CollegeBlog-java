@@ -4,8 +4,7 @@ import com.college.blog.entity.Attendance;
 import com.college.blog.entity.User;
 import com.college.blog.repository.AttendanceRepository;
 import com.college.blog.repository.UserRepository;
-import jakarta.servlet.http.HttpSession;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.college.blog.service.CurrentUserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -13,25 +12,26 @@ import org.springframework.web.bind.annotation.*;
 @Controller
 public class AttendanceController {
 
-    @Autowired private AttendanceRepository attendanceRepository;
-    @Autowired private UserRepository userRepository;
+    private final AttendanceRepository attendanceRepository;
+    private final UserRepository userRepository;
+    private final CurrentUserService currentUserService;
 
-    private boolean isRole(HttpSession session, String role) {
-        User user = (User) session.getAttribute("loggedInUser");
-        return user != null && role.equals(user.getRole());
+    public AttendanceController(AttendanceRepository attendanceRepository, UserRepository userRepository,
+                                CurrentUserService currentUserService) {
+        this.attendanceRepository = attendanceRepository;
+        this.userRepository = userRepository;
+        this.currentUserService = currentUserService;
     }
 
     @GetMapping("/teacher/attendance")
-    public String teacherAttendance(HttpSession session, Model model) {
-        if (!isRole(session, "TEACHER")) return "redirect:/login";
+    public String teacherAttendance(Model model) {
         model.addAttribute("students", userRepository.findByRole("STUDENT"));
         model.addAttribute("records", attendanceRepository.findAll());
         return "teacher-attendance";
     }
 
     @PostMapping("/teacher/attendance/mark")
-    public String markAttendance(@RequestParam("studentId") Long studentId, @RequestParam("status") String status, HttpSession session) {
-        if (!isRole(session, "TEACHER")) return "redirect:/login";
+    public String markAttendance(@RequestParam("studentId") Long studentId, @RequestParam("status") String status) {
         User student = userRepository.findById(studentId).orElse(null);
         if (student != null) {
             Attendance attendance = new Attendance();
@@ -43,10 +43,8 @@ public class AttendanceController {
     }
 
     @GetMapping("/student/attendance")
-    public String studentAttendance(HttpSession session, Model model) {
-        User student = (User) session.getAttribute("loggedInUser");
-        if (student == null || !"STUDENT".equals(student.getRole())) return "redirect:/login";
-        model.addAttribute("records", attendanceRepository.findByStudent(student));
+    public String studentAttendance(Model model) {
+        model.addAttribute("records", attendanceRepository.findByStudent(currentUserService.currentUser()));
         return "student-attendance";
     }
 }
