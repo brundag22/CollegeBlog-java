@@ -1,4 +1,9 @@
 package com.college.blog.repository;
 import com.college.blog.entity.Quiz;
+import com.college.blog.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
-public interface QuizRepository extends JpaRepository<Quiz, Long> {}
+import java.util.List;
+public interface QuizRepository extends JpaRepository<Quiz, Long> {
+    List<Quiz> findByPublishedTrue();
+    List<Quiz> findByCreatedBy(User createdBy);
+}
