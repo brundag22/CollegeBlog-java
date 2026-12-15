@@ -33,17 +33,6 @@ public class Quiz {
     @OrderBy("id ASC")
     private List<Question> questions = new ArrayList<>();
 
-    // ---- Legacy single-question columns (pre-redesign) --------------------
-    // Kept nullable so ddl-auto=update adds the new columns without touching
-    // existing rows; LegacyQuizMigration copies each legacy row into a
-    // Question + QuizOptions. New code must not read these fields.
-    @Deprecated private String question;
-    @Deprecated private String optionA;
-    @Deprecated private String optionB;
-    @Deprecated private String optionC;
-    @Deprecated private String optionD;
-    @Deprecated private String correctOption;
-
     public double totalMarks() {
         return questions.stream().mapToDouble(Question::getMarks).sum();
     }
@@ -83,16 +72,4 @@ public class Quiz {
     public List<Question> getQuestions() { return questions; }
     public void setQuestions(List<Question> questions) { this.questions = questions; }
 
-    @Deprecated public String getQuestion() { return question; }
-    @Deprecated public void setQuestion(String question) { this.question = question; }
-    @Deprecated public String getOptionA() { return optionA; }
-    @Deprecated public void setOptionA(String optionA) { this.optionA = optionA; }
-    @Deprecated public String getOptionB() { return optionB; }
-    @Deprecated public void setOptionB(String optionB) { this.optionB = optionB; }
-    @Deprecated public String getOptionC() { return optionC; }
-    @Deprecated public void setOptionC(String optionC) { this.optionC = optionC; }
-    @Deprecated public String getOptionD() { return optionD; }
-    @Deprecated public void setOptionD(String optionD) { this.optionD = optionD; }
-    @Deprecated public String getCorrectOption() { return correctOption; }
-    @Deprecated public void setCorrectOption(String correctOption) { this.correctOption = correctOption; }
 }

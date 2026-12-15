@@ -1,0 +1,11 @@
+-- Step 2: real authentication user fields.
+ALTER TABLE users ADD COLUMN full_name VARCHAR(255);
+ALTER TABLE users ADD COLUMN email VARCHAR(255);
+ALTER TABLE users ADD COLUMN enabled BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE users ADD COLUMN created_at TIMESTAMP;
+ALTER TABLE users ADD COLUMN usn VARCHAR(255);
+ALTER TABLE users ADD COLUMN branch VARCHAR(255);
+ALTER TABLE users ADD COLUMN semester INT;
+ALTER TABLE users ADD COLUMN department VARCHAR(255);
+ALTER TABLE users ADD CONSTRAINT uk_users_email UNIQUE (email);
+ALTER TABLE users ADD CONSTRAINT uk_users_usn UNIQUE (usn);

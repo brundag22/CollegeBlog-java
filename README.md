@@ -36,7 +36,7 @@ analytics, and attendance tracking — in one Spring Boot application.
 
 * Java 17, Spring Boot **4.1.2** (Spring Security 7.1.2)
 * Spring MVC + Thymeleaf (Bootstrap 5, Chart.js via CDN), vanilla JS
-* Spring Data JPA / Hibernate, MySQL 8 (runtime), H2 (tests)
+* Spring Data JPA / Hibernate, Flyway migrations, MySQL 8 (runtime), H2 (tests)
 * Maven wrapper, JaCoCo coverage
 
 ## Setup
@@ -133,22 +133,26 @@ analytics, file storage, current user) · `dto` (form objects).
 - **Uploads:** extension allow-list, size limit messages, UUID stored
   filenames under a configured directory, and downloads resolved by id +
   stored name with path-traversal guards.
-- **Schema evolution without Flyway:** `ddl-auto=update` only ever *adds*
-  columns/tables; it cannot rename/drop safely, which is why the legacy
-  quiz columns remain (nullable, deprecated) and a one-time, idempotent
-  migration service copies legacy quizzes/results into the new model
-  (`LegacyQuizMigrationService`, guarded by `migratedFromResultId`).
-  Adopting Flyway later is the recommended next step before production.
+- **Schema evolution with Flyway:** Hibernate runs with `ddl-auto=validate`
+  (it never changes the schema); Flyway (Boot-managed 12.4.0) owns it via
+  versioned migrations in `src/main/resources/db/migration` (V1 legacy
+  schema → V6 current schema). V4 is a pure-SQL data migration copying
+  legacy quizzes/results into the new model before V5 drops the legacy
+  columns and the old `quiz_results` table — guarded by `NOT EXISTS`, and
+  covered by `FlywayMigrationTest`.
 - **Aggregation in services, not templates:** all statistics are computed
   in `AnalyticsService` and unit-tested with fixed sample data.
 
 ## Existing-data migration
 
-On first startup with an existing MySQL database: new tables/columns are
-added, each legacy single-question quiz row becomes a published quiz with
-one question, and each legacy `QuizResult` (0/100) becomes a submitted
-`Attempt` with the equivalent marks. Legacy rows are left untouched, so
-re-running is a no-op. Demo users `teacher`/`student` are no longer seeded;
+On first startup with an existing pre-Flyway MySQL database, Flyway
+baselines it at V1 (the original Hibernate-created schema), then applies
+V2–V6: new columns/tables are added, each legacy single-question quiz row
+becomes a published quiz with one question, each legacy `quiz_results`
+row (0/100) becomes a submitted `Attempt` with the equivalent marks, and
+only then are the legacy columns/table dropped. Migrations are recorded
+in `flyway_schema_history`, so re-running is a no-op. Fresh databases run
+V1–V6 from scratch. Demo users `teacher`/`student` are no longer seeded;
 register real accounts (their old plaintext passwords still work once via
 hash-on-first-login, then change them).
 
@@ -159,7 +163,6 @@ analytics) under `docs/screenshots/`._
 
 ## Known limitations
 
-- Legacy single-question quiz columns are retained for migration safety
-  (see above) instead of being dropped by a Flyway migration.
-- No screenshot assets yet; no pagination on the student attempt-history
-  table (teacher lists, notes and attendance are paginated).
+- Flyway migrations are written to run on both MySQL (production) and
+  H2-MySQL-mode (tests); untested database-specific SQL should be avoided
+  in future migrations — add a `FlywayMigrationTest`-style check when in doubt.

@@ -28,7 +28,7 @@ public class Attempt {
     private double score;
     private double maxScore;
 
-    // Set only for rows created by the legacy QuizResult migration (idempotency key).
+    // Set only for rows copied from legacy quiz_results by Flyway V4.
     private Long migratedFromResultId;
 
     @OneToMany(mappedBy = "attempt", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
