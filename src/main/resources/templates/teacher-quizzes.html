@@ -1,41 +1,76 @@
-f!DOCTYPE html>
-fhtml xmlns:th="http://www.thymeleaf.org">
-fhead>ftitle>Manage Quizzesf/title>flink href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">f/head>
-fbody class="bg-light">
-    fnav class="navbar navbar-dark bg-dark">fdiv class="container-fluid">fspan class="navbar-brand">Quizzesf/span>fa href="/teacher/dashboard" class="btn btn-outline-light btn-sm">Backf/a>f/div>f/nav>
-    fdiv class="container mt-4">
-        fdiv class="card shadow mb-4">fdiv class="card-body">
-            fh5>Create Quizf/h5>
-            fform action="/teacher/quizzes/create" method="post">
-                finput type="text" name="title" class="form-control mb-2" placeholder="Quiz Title" required>
-                finput type="text" name="question" class="form-control mb-2" placeholder="Question" required>
-                fdiv class="row mb-2">
-                    fdiv class="col">finput type="text" name="optionA" class="form-control" placeholder="Option A" required>f/div>
-                    fdiv class="col">finput type="text" name="optionB" class="form-control" placeholder="Option B" required>f/div>
-                f/div>
-                fdiv class="row mb-2">
-                    fdiv class="col">finput type="text" name="optionC" class="form-control" placeholder="Option C" required>f/div>
-                    fdiv class="col">finput type="text" name="optionD" class="form-control" placeholder="Option D" required>f/div>
-                f/div>
-                fselect name="correctOption" class="form-control mb-2" required>
-                    foption value="">Select Correct Optionf/option>
-                    foption value="A">Af/option>foption value="B">Bf/option>foption value="C">Cf/option>foption value="D">Df/option>
-                f/select>
-                fbutton type="submit" class="btn btn-primary">Post Quizf/button>
-            f/form>
-        f/div>f/div>
-        
-        fh5>Student Resultsf/h5>
-        ftable class="table table-bordered bg-white">
-            fthead class="table-dark">ftr>fth>Studentf/th>fth>Quizf/th>fth>Scoref/th>f/tr>f/thead>
-            ftbody>
-                ftr th:each="r : ${results}">
-                    ftd th:text="${r.student.username}">f/td>
-                    ftd th:text="${r.quiz.title}">f/td>
-                    ftd th:text="${r.score} + '%'">f/td>
-                f/tr>
-            f/tbody>
-        f/table>
-    f/div>
-f/body>
-f/html>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Manage Quizzes</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"></head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark"><div class="container-fluid"><span class="navbar-brand">Quizzes</span>
+<span>
+<a th:href="@{/teacher/quizzes/question-bank}" class="btn btn-outline-light btn-sm">Question bank</a>
+<a th:href="@{/teacher/dashboard}" class="btn btn-outline-light btn-sm">Back</a>
+</span></div></nav>
+<div class="container mt-4">
+    <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:if="${importErrors != null and not #lists.isEmpty(importErrors)}" class="alert alert-warning">
+        <strong>Some rows were skipped:</strong>
+        <ul class="mb-0"><li th:each="e : ${importErrors}" th:text="${e}"></li></ul>
+    </div>
+
+    <div class="mb-3">
+        <a th:href="@{/teacher/quizzes/new}" class="btn btn-primary">Create new quiz</a>
+    </div>
+
+    <h5>Your quizzes</h5>
+    <table class="table table-bordered bg-white shadow-sm">
+        <thead class="table-dark"><tr><th>Title</th><th>Subject</th><th>Questions</th><th>Status</th><th>Attempts</th><th>Actions</th></tr></thead>
+        <tbody>
+            <tr th:each="quiz : ${quizzes}">
+                <td th:text="${quiz.title}"></td>
+                <td th:text="${quiz.subject != null ? quiz.subject.name : '-'}"></td>
+                <td th:text="${#lists.size(quiz.questions)}"></td>
+                <td th:text="${quiz.published ? 'Published' : 'Draft'}"></td>
+                <td th:text="${quiz.maxAttempts}"></td>
+                <td>
+                    <a th:href="@{/teacher/quizzes/{id}/edit(id=${quiz.id})}" class="btn btn-sm btn-warning">Edit</a>
+                    <a th:href="@{/teacher/analytics/quizzes/{id}(id=${quiz.id})}" class="btn btn-sm btn-info">Analytics</a>
+                    <form th:action="@{/teacher/quizzes/{id}/published(id=${quiz.id})}" method="post" class="d-inline">
+                        <input type="hidden" name="published" th:value="${!quiz.published}">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" th:text="${quiz.published ? 'Unpublish' : 'Publish'}"></button>
+                    </form>
+                    <form th:action="@{/teacher/quizzes/{id}/delete(id=${quiz.id})}" method="post" class="d-inline" onsubmit="return confirm('Delete this quiz permanently?')">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(quizzes)}"><td colspan="6" class="text-center text-muted">No quizzes yet.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="card shadow mt-4"><div class="card-body">
+        <h5>Import questions from CSV</h5>
+        <p class="text-muted small mb-2">
+            Columns: <code>question,type,marks,difficulty,bloom,co,opt1,opt2,opt3,opt4,correct,explanation</code> —
+            type is SINGLE_CORRECT / MULTI_CORRECT / TRUE_FALSE; correct is 1-based and ;-separated for multi (e.g. <code>1;3</code>).
+        </p>
+        <form th:action="@{/teacher/quizzes/import}" method="post" enctype="multipart/form-data" class="row g-2">
+            <div class="col-md-3"><input type="text" name="title" class="form-control" placeholder="New quiz title"></div>
+            <div class="col-md-3"><input type="text" name="subjectName" class="form-control" placeholder="Subject"></div>
+            <div class="col-md-3"><input type="file" name="file" accept=".csv" class="form-control" required></div>
+            <div class="col-md-3"><button type="submit" class="btn btn-success">Import</button></div>
+        </form>
+    </div></div>
+
+    <h5 class="mt-4">Recent attempts</h5>
+    <table class="table table-bordered bg-white">
+        <thead class="table-dark"><tr><th>Student</th><th>Quiz</th><th>Score</th><th>Submitted</th></tr></thead>
+        <tbody>
+            <tr th:each="r : ${results}">
+                <td th:text="${r.student.username}"></td>
+                <td th:text="${r.quiz.title}"></td>
+                <td th:text="${r.score} + ' / ' + ${r.maxScore}"></td>
+                <td th:text="${r.submittedAt}"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

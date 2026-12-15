@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Quiz Editor</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"></head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark"><div class="container-fluid"><span class="navbar-brand">Quiz Editor</span><a th:href="@{/teacher/quizzes}" class="btn btn-outline-light btn-sm">Back</a></div></nav>
+<div class="container mt-4">
+<form th:action="@{/teacher/quizzes/save}" th:object="${form}" method="post">
+    <input type="hidden" th:field="*{id}">
+    <div class="card shadow mb-4"><div class="card-body">
+        <h5>Quiz details</h5>
+        <input type="text" th:field="*{title}" class="form-control mb-2" placeholder="Quiz title" required>
+        <input type="text" th:field="*{subjectName}" class="form-control mb-2" placeholder="Subject (created if new)" list="subjectList">
+        <datalist id="subjectList"></datalist>
+        <div class="row mb-2">
+            <div class="col"><label>Time limit (minutes, blank = none)</label><input type="number" min="1" th:field="*{timeLimitMinutes}" class="form-control"></div>
+            <div class="col"><label>Max attempts</label><input type="number" min="1" th:field="*{maxAttempts}" class="form-control"></div>
+            <div class="col"><label>Negative marking per wrong pick</label><input type="number" step="0.25" min="0" th:field="*{negativeMarking}" class="form-control"></div>
+        </div>
+        <div class="row mb-2">
+            <div class="col"><label>Opens at</label><input type="datetime-local" name="openAt" class="form-control" th:value="${form.openAt != null ? #temporals.format(form.openAt, 'yyyy-MM-ddTHH:mm') : ''}"></div>
+            <div class="col"><label>Closes at</label><input type="datetime-local" name="closeAt" class="form-control" th:value="${form.closeAt != null ? #temporals.format(form.closeAt, 'yyyy-MM-ddTHH:mm') : ''}"></div>
+        </div>
+        <div class="form-check"><input type="checkbox" th:field="*{published}" class="form-check-input" id="published"><label class="form-check-label" for="published">Published (visible to students when open)</label></div>
+        <div class="form-check"><input type="checkbox" th:field="*{shuffleQuestions}" class="form-check-input" id="shuffleQ"><label class="form-check-label" for="shuffleQ">Shuffle questions</label></div>
+        <div class="form-check"><input type="checkbox" th:field="*{shuffleOptions}" class="form-check-input" id="shuffleO"><label class="form-check-label" for="shuffleO">Shuffle options</label></div>
+        <div class="form-check"><input type="checkbox" th:field="*{showExplanations}" class="form-check-input" id="showExp"><label class="form-check-label" for="showExp">Show correct answers + explanations on student result page</label></div>
+    </div></div>
+
+    <div id="questionsContainer">
+        <div class="card shadow mb-3 question-block" th:each="q, qStat : ${form.questions}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong class="question-label">Question</strong>
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-question">Remove question</button>
+                </div>
+                <input type="text" th:name="'questions[' + ${qStat.index} + '].text'" th:value="${q.text}" class="form-control mb-2" placeholder="Question text" required>
+                <div class="row mb-2">
+                    <div class="col">
+                        <select th:name="'questions[' + ${qStat.index} + '].type'" class="form-select">
+                            <option value="SINGLE_CORRECT" th:selected="${q.type.name() == 'SINGLE_CORRECT'}">Single correct MCQ</option>
+                            <option value="MULTI_CORRECT" th:selected="${q.type.name() == 'MULTI_CORRECT'}">Multi correct MCQ</option>
+                            <option value="TRUE_FALSE" th:selected="${q.type.name() == 'TRUE_FALSE'}">True / False</option>
+                        </select>
+                    </div>
+                    <div class="col"><input type="number" step="0.5" min="0.5" th:name="'questions[' + ${qStat.index} + '].marks'" th:value="${q.marks}" class="form-control" placeholder="Marks"></div>
+                    <div class="col">
+                        <select th:name="'questions[' + ${qStat.index} + '].difficulty'" class="form-select">
+                            <option th:selected="${q.difficulty == 'EASY'}">EASY</option>
+                            <option th:selected="${q.difficulty == null || q.difficulty == 'MEDIUM'}">MEDIUM</option>
+                            <option th:selected="${q.difficulty == 'HARD'}">HARD</option>
+                        </select>
+                    </div>
+                    <div class="col"><input type="text" th:name="'questions[' + ${qStat.index} + '].bloomLevel'" th:value="${q.bloomLevel}" class="form-control" placeholder="Bloom level"></div>
+                    <div class="col"><input type="text" th:name="'questions[' + ${qStat.index} + '].courseOutcome'" th:value="${q.courseOutcome}" class="form-control" placeholder="Course outcome (CO1)"></div>
+                </div>
+                <div class="option-row row mb-1" th:each="o, oStat : ${q.options}">
+                    <div class="col-8"><input type="text" th:name="'questions[' + ${qStat.index} + '].options[' + ${oStat.index} + '].text'" th:value="${o.text}" class="form-control" placeholder="Option text"></div>
+                    <div class="col-4 form-check align-self-center">
+                        <input type="hidden" th:name="'_questions[' + ${qStat.index} + '].options[' + ${oStat.index} + '].correct'" value="false">
+                        <input type="checkbox" th:name="'questions[' + ${qStat.index} + '].options[' + ${oStat.index} + '].correct'" th:checked="${o.correct}" class="form-check-input">
+                        <label class="form-check-label">Correct</label>
+                    </div>
+                </div>
+                <input type="text" th:name="'questions[' + ${qStat.index} + '].explanation'" th:value="${q.explanation}" class="form-control mt-2" placeholder="Explanation (optional)">
+            </div>
+        </div>
+    </div>
+
+    <button type="button" id="addQuestionBtn" class="btn btn-outline-primary mb-3">+ Add question</button>
+    <div><button type="submit" class="btn btn-primary">Save quiz</button></div>
+</form>
+</div>
+<script>
+function renumber() {
+    document.querySelectorAll('.question-block').forEach((block, i) => {
+        block.querySelector('.question-label').textContent = 'Question ' + (i + 1);
+        block.querySelectorAll('[name]').forEach(el => {
+            el.name = el.name.replace(/\[\d+\]/, '[' + i + ']');
+        });
+    });
+}
+document.getElementById('addQuestionBtn').addEventListener('click', () => {
+    const container = document.getElementById('questionsContainer');
+    const first = container.querySelector('.question-block');
+    if (!first) return;
+    const clone = first.cloneNode(true);
+    clone.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.type === 'checkbox') el.checked = false;
+        else if (el.type !== 'hidden') el.value = '';
+    });
+    container.appendChild(clone);
+    renumber();
+});
+document.getElementById('questionsContainer').addEventListener('click', (e) => {
+    if (e.target.classList.contains('remove-question')) {
+        e.target.closest('.question-block').remove();
+        renumber();
+    }
+});
+renumber();
+</script>
+</body>
+</html>
