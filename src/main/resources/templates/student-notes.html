@@ -18,17 +18,22 @@
                 <tr><th>Title</th><th>File Name</th><th>Uploaded</th><th>Download</th></tr>
             </thead>
             <tbody>
-                <tr th:each="note : ${notes}">
+                <tr th:each="note : ${notes.content}">
                     <td th:text="${note.title}"></td>
                     <td th:text="${note.fileName}"></td>
                     <td th:text="${#temporals.format(note.uploadDate, 'dd-MM-yyyy HH:mm')}"></td>
                     <td><a th:href="@{/student/notes/download/{id}(id=${note.id})}" class="btn btn-sm btn-primary">Download</a></td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(notes)}">
+                <tr th:if="${#lists.isEmpty(notes.content)}">
                     <td colspan="4" class="text-center text-muted">No notes uploaded yet.</td>
                 </tr>
             </tbody>
         </table>
+        <nav th:if="${notes.totalPages > 1}">
+            <a class="btn btn-sm btn-outline-primary" th:if="${!notes.first}" th:href="@{/student/notes(page=${notes.number - 1})}">Previous</a>
+            <span th:text="'Page ' + (${notes.number} + 1) + ' of ' + ${notes.totalPages}"></span>
+            <a class="btn btn-sm btn-outline-primary" th:if="${!notes.last}" th:href="@{/student/notes(page=${notes.number + 1})}">Next</a>
+        </nav>
     </div>
 </body>
 </html>

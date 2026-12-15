@@ -44,6 +44,11 @@
             <tr th:if="${#lists.isEmpty(quizzes)}"><td colspan="6" class="text-center text-muted">No quizzes yet.</td></tr>
         </tbody>
     </table>
+    <nav th:if="${quizPage.totalPages > 1}">
+        <a class="btn btn-sm btn-outline-primary" th:if="${!quizPage.first}" th:href="@{/teacher/quizzes(page=${quizPage.number - 1})}">Previous</a>
+        <span th:text="'Page ' + (${quizPage.number} + 1) + ' of ' + ${quizPage.totalPages}"></span>
+        <a class="btn btn-sm btn-outline-primary" th:if="${!quizPage.last}" th:href="@{/teacher/quizzes(page=${quizPage.number + 1})}">Next</a>
+    </nav>
 
     <h5 class="mt-4">Subject analytics</h5>
     <div class="mb-3">

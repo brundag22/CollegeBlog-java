@@ -4,6 +4,8 @@
 <body class="bg-light">
 <nav class="navbar navbar-dark bg-dark"><div class="container-fluid"><span class="navbar-brand">Assignments</span><a th:href="@{/teacher/dashboard}" class="btn btn-outline-light btn-sm">Back</a></div></nav>
 <div class="container mt-4">
+    <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
     <div class="card shadow mb-4"><div class="card-body">
         <h5>Post New Assignment</h5>
         <form th:action="@{/teacher/assignments/create}" method="post">
@@ -15,12 +17,14 @@
     </div></div>
     <h5>Posted Assignments</h5>
     <table class="table table-bordered table-striped bg-white shadow-sm">
-        <thead class="table-dark"><tr><th>Title</th><th>Description</th><th>Due Date</th></tr></thead>
+        <thead class="table-dark"><tr><th>Title</th><th>Description</th><th>Due Date</th><th>Submissions</th><th></th></tr></thead>
         <tbody>
             <tr th:each="a : ${assignments}">
                 <td th:text="${a.title}"></td><td th:text="${a.description}"></td><td th:text="${a.dueDate}"></td>
+                <td th:text="${submissionCounts.get(a.id)}"></td>
+                <td><a th:href="@{/teacher/assignments/{id}/submissions(id=${a.id})}" class="btn btn-sm btn-primary">Review submissions</a></td>
             </tr>
-            <tr th:if="${#lists.isEmpty(assignments)}"><td colspan="3" class="text-center text-muted">No assignments yet.</td></tr>
+            <tr th:if="${#lists.isEmpty(assignments)}"><td colspan="5" class="text-center text-muted">No assignments yet.</td></tr>
         </tbody>
     </table>
 </div>

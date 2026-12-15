@@ -14,7 +14,8 @@ public class Note {
     @Column(nullable = false)
     private String title;
 
-    private String fileName; // Stores the name of the uploaded PDF/document
+    private String fileName; // Original filename shown to users
+    private String storedFileName; // Unique name on disk (uploads/notes); null for legacy rows
 
     @ManyToOne
     @JoinColumn(name = "teacher_id", nullable = false)
@@ -31,6 +32,9 @@ public class Note {
 
     public String getFileName() { return fileName; }
     public void setFileName(String fileName) { this.fileName = fileName; }
+
+    public String getStoredFileName() { return storedFileName; }
+    public void setStoredFileName(String storedFileName) { this.storedFileName = storedFileName; }
 
     public User getTeacher() { return teacher; }
     public void setTeacher(User teacher) { this.teacher = teacher; }

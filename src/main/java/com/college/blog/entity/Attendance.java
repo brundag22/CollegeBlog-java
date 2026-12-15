@@ -9,7 +9,8 @@ public class Attendance {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @ManyToOne @JoinColumn(name = "student_id", nullable = false) private User student;
     private LocalDate date = LocalDate.now();
-    private String status; 
+    private String status;
+    private String subject; // required by the UI from now on; null on legacy rows
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -19,4 +20,6 @@ public class Attendance {
     public void setDate(LocalDate date) { this.date = date; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public String getSubject() { return subject; }
+    public void setSubject(String subject) { this.subject = subject; }
 }

@@ -41,11 +41,14 @@ public class TeacherQuizController {
     }
 
     @GetMapping
-    public String list(Model model) {
+    public String list(@RequestParam(defaultValue = "0") int page, Model model) {
         User teacher = currentUserService.currentUser();
-        List<Quiz> quizzes = (teacher == null || "ADMIN".equals(teacher.getRole()))
-                ? quizRepository.findAll() : quizRepository.findByCreatedBy(teacher);
+        org.springframework.data.domain.Page<Quiz> quizPage = (teacher == null || "ADMIN".equals(teacher.getRole()))
+                ? quizRepository.findAll(org.springframework.data.domain.PageRequest.of(page, 10))
+                : quizRepository.findByCreatedBy(teacher, org.springframework.data.domain.PageRequest.of(page, 10));
+        List<Quiz> quizzes = quizPage.getContent();
         model.addAttribute("quizzes", quizzes);
+        model.addAttribute("quizPage", quizPage);
         model.addAttribute("subjects", subjectRepository.findAll());
         model.addAttribute("results", attemptRepository.findAll().stream()
                 .filter(a -> quizzes.contains(a.getQuiz())).limit(20).toList());
