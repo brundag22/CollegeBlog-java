@@ -7,7 +7,10 @@
     <div class="card shadow mb-4"><div class="card-body text-center">
         <h4 th:text="${attempt.quiz.title}"></h4>
         <p class="mb-1">Score: <strong th:text="${attempt.score} + ' / ' + ${attempt.maxScore}"></strong> (<span th:text="${percent}"></span>%)</p>
-        <p class="text-muted mb-0" th:text="${attempt.status} + ' · Submitted ' + (attempt.submittedAt != null ? #temporals.format(attempt.submittedAt, 'dd-MM-yyyy HH:mm') : '-')"></p>
+        <p class="text-muted mb-0">
+            <span th:text="${attempt.status}"></span> &middot; Submitted
+            <span th:text="${attempt.submittedAt != null ? #temporals.format(attempt.submittedAt, 'dd-MM-yyyy HH:mm') : '-'}"></span>
+        </p>
     </div></div>
 
     <div class="card shadow mb-3" th:each="answer, aStat : ${attempt.answers}">

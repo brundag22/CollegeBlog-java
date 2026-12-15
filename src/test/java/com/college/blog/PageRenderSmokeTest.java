@@ -1,6 +1,7 @@
 package com.college.blog;
 
 import com.college.blog.entity.*;
+import com.college.blog.repository.AttemptRepository;
 import com.college.blog.repository.QuizRepository;
 import com.college.blog.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +25,7 @@ class PageRenderSmokeTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private UserRepository userRepository;
     @Autowired private QuizRepository quizRepository;
+    @Autowired private AttemptRepository attemptRepository;
 
     private User teacher;
     private Quiz quiz;
@@ -95,6 +97,31 @@ class PageRenderSmokeTest {
         mockMvc.perform(get("/student/assignments")).andExpect(status().isOk());
         mockMvc.perform(get("/student/attendance")).andExpect(status().isOk());
         mockMvc.perform(get("/student/analytics")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(username = "smoke_student", roles = "STUDENT")
+    void quizResultPageRenders() throws Exception {
+        if (quiz.getQuestions().isEmpty()) return;
+        User student = userRepository.findByUsername("smoke_student");
+        Attempt attempt = new Attempt();
+        attempt.setQuiz(quiz);
+        attempt.setStudent(student);
+        attempt.setStatus(AttemptStatus.SUBMITTED);
+        attempt.setStartedAt(java.time.LocalDateTime.now().minusMinutes(5));
+        attempt.setSubmittedAt(java.time.LocalDateTime.now());
+        attempt.setMaxScore(quiz.totalMarks());
+        attempt.setScore(quiz.totalMarks());
+        AttemptAnswer answer = new AttemptAnswer();
+        answer.setAttempt(attempt);
+        answer.setQuestion(quiz.getQuestions().get(0));
+        answer.setMarksAwarded(quiz.getQuestions().get(0).getMarks());
+        attempt.getAnswers().add(answer);
+        attempt = attemptRepository.save(attempt);
+
+        mockMvc.perform(get("/student/quizzes/attempts/" + attempt.getId() + "/result"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("student-quiz-result"));
     }
 
     @Test
