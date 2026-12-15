@@ -1,66 +1,165 @@
 # College Blog Application
 
-## Abstract
-The College Blog Application is a role-based academic portal designed to facilitate digital interaction between educators and students. Developed as a comprehensive college project, the system streamlines the distribution of study materials, assignment tracking, interactive assessments, and attendance monitoring within a unified platform.
+A role-based academic portal for teachers and students: study-material
+distribution, assignment submissions with review, timed quizzes with
+analytics, and attendance tracking — in one Spring Boot application.
 
 ## Features
 
-### Teacher Module
-* Authentication: Secure session-based login.
-* Study Materials: Upload and manage educational resources (PDF, DOCX, TXT).
-* Assignments: Formulate assignments with descriptions and review file-based student submissions.
-* Assessments: Design multiple-choice quizzes and evaluate student performance via automated grading.
-* Attendance: Record and track daily student attendance metrics.
+### Teacher
+- Secure login (BCrypt, role-based access, CSRF-protected forms)
+- Upload and manage study notes (PDF/DOC/DOCX/TXT/PPT/PPTX/ZIP/images, unique stored filenames)
+- Post assignments; review student file submissions with marks + feedback
+- Create multi-question quizzes on one page: subjects, deadlines, timers,
+  attempt limits, question/option shuffling, negative marking, publish/unpublish
+- CSV bulk import of questions with a per-row error report
+- Reusable question bank (clone any question into another quiz)
+- Analytics per quiz and per subject: attempts, average/highest/lowest/median,
+  score-distribution chart, per-question accuracy, most-missed questions,
+  difficulty vs performance, Bloom-level and CO-wise attainment
+  (configurable threshold), ranked students, CSV export
+- Mark attendance by date + subject (duplicates blocked)
 
-### Student Module
-* Authentication: Secure session-based login.
-* Study Materials: Access and download instructor-uploaded academic notes.
-* Assignments: View pending assignments and upload file-based submissions.
-* Assessments: Participate in quizzes and view instantaneous evaluation results.
-* Attendance: Monitor personal attendance history.
+### Student
+- Self-registration (USN/branch/semester), then login with role redirect
+- Download notes; view assignments and submit files
+- Take published, currently-open quizzes only, with a **server-enforced**
+  countdown, autosave, resume-after-refresh, submit confirmation and
+  double-submit protection; per-question result review with explanations
+  (when the teacher enables it)
+- Personal analytics: attempt history, score trend, strong/weak COs,
+  class-average comparison (no other students' names shown)
+- Attendance history with overall + per-subject percentage and a
+  low-attendance warning (default threshold 75%)
 
 ## Technology Stack
-* Backend Framework: Java 17, Spring Boot 4.1.2
-* Data Access Layer: Spring Data JPA, Hibernate
-* Database Management: MySQL 8.x
-* Frontend Template Engine: Thymeleaf
-* User Interface: HTML5, CSS3, Bootstrap 5
-* Build Tool: Maven (Wrapper)
-* Version Control: Git, GitHub
 
-## System Requirements
-* Java Development Kit (JDK) 17 or higher
-* MySQL Server (Port 3306)
-* Command Line Interface (CMD)
+* Java 17, Spring Boot **4.1.2** (Spring Security 7.1.2)
+* Spring MVC + Thymeleaf (Bootstrap 5, Chart.js via CDN), vanilla JS
+* Spring Data JPA / Hibernate, MySQL 8 (runtime), H2 (tests)
+* Maven wrapper, JaCoCo coverage
 
-## Installation and Execution
+## Setup
 
-1. Clone the Repository:
-   ```text
-   git clone https://github.com/brundag22/CollegeBlog.git
-   cd CollegeBlog-java
-   ```
+### Prerequisites
+* JDK 17+
+* MySQL 8 on port 3306 (tests do **not** need MySQL — they use H2)
 
-2. Configure the database (optional locally — defaults shown):
+### Environment variables
 
-   ```text
-   DB_URL=jdbc:mysql://localhost:3306/college_blog_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
+| Variable | Default | Purpose |
+|---|---|---|
+| `DB_URL` | `jdbc:mysql://localhost:3306/college_blog_db?createDatabaseIfNotExist=true&...` | JDBC URL |
+| `DB_USERNAME` | `root` | DB user |
+| `DB_PASSWORD` | *(empty)* | DB password |
+| `TEACHER_INVITE_CODE` | *(empty = teacher registration disabled)* | Invite code teachers must enter when registering |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` / `ADMIN_EMAIL` | *(empty = no admin seeded)* | One admin is created on startup from these |
+| `UPLOAD_DIR` | `uploads` | Where uploaded files are stored |
+| `ATTENDANCE_LOW_THRESHOLD` | `75` | Low-attendance warning % |
+| `ANALYTICS_THRESHOLD` | `60` | Bloom/CO attainment threshold % |
 
-   On Windows (PowerShell): `$env:DB_USERNAME="root"; $env:DB_PASSWORD="your-password"`
+PowerShell example:
 
-3. Run the app:
+```powershell
+$env:DB_USERNAME = "root"
+$env:DB_PASSWORD = "your-password"
+$env:TEACHER_INVITE_CODE = "college-2026-invite"
+$env:ADMIN_USERNAME = "admin"
+$env:ADMIN_PASSWORD = "change-me-strong-password"
+```
 
-   ```text
-   ./mvnw spring-boot:run
-   ```
+There are **no demo accounts**. Students register at `/register`; teachers
+register with the invite code above; the admin comes only from the env vars.
 
-   Open http://localhost:8080
+### Run
 
-4. Run the tests (H2 in-memory via the `test` profile — MySQL is never touched):
+```text
+git clone https://github.com/brundag22/CollegeBlog.git
+cd CollegeBlog-java
+./mvnw spring-boot:run
+```
 
-   ```text
-   ./mvnw clean verify
-   ```
+Open http://localhost:8080 — you will see the login page.
+
+### Test & coverage
+
+```text
+./mvnw clean verify
+```
+
+Tests run on H2 via the `test` profile and never touch MySQL.
+Coverage report: `target/site/jacoco/index.html`.
+CI (`.github/workflows/ci.yml`) runs the same command on Java 17.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser -->|Thymeleaf + JS| Controllers
+    Controllers --> Services
+    Services --> Repositories
+    Repositories -->|JPA/Hibernate| MySQL
+    Controllers -->|uploads/downloads| FileStorageService
+    FileStorageService --> Disk[uploads/notes<br/>uploads/submissions]
+    Security[Spring Security<br/>BCrypt, CSRF, roles] --> Controllers
+```
+
+Packages (unchanged layout, plus `service/` and `dto/`):
+`config` (security, seeders, migration) · `controller` · `entity` ·
+`repository` · `service` (registration, grading, quizzes, attempts,
+analytics, file storage, current user) · `dto` (form objects).
+
+## Security & design decisions
+
+- **Real authentication:** Spring Security filter chain; `/teacher/**` =
+  TEACHER/ADMIN, `/student/**` = STUDENT, `/admin/**` = ADMIN — enforced
+  server-side on every GET **and** POST. BCrypt passwords; the `User` entity
+  is never stored in the session (principal username → DB lookup).
+- **Legacy passwords:** hash-on-first-login — an old plaintext password that
+  matches once is immediately re-hashed with BCrypt and saved. No forced
+  reset, and plaintext does not survive a successful login.
+- **Teacher registration by invite code** (env-configured, rotatable) rather
+  than an admin-approval queue: one shared secret the HOD distributes is
+  enough for a college deployment and avoids a pending-approvals workflow
+  before the first real users exist.
+- **Single-table `User`:** role-discriminated nullable columns
+  (student USN/branch/semester, teacher department) instead of JOINED
+  inheritance — simpler queries and constraints for three roles.
+- **Quiz engine:** grading is one pure service (`QuizGradingService`) —
+  unanswered = 0, proportional credit for correct picks in multi-correct,
+  one negative-marking penalty per question with a wrong pick. Timers are
+  enforced on the server (`startedAt + timeLimitMinutes`); autosave posts
+  to the server, so refreshing the page resumes the same attempt.
+- **Uploads:** extension allow-list, size limit messages, UUID stored
+  filenames under a configured directory, and downloads resolved by id +
+  stored name with path-traversal guards.
+- **Schema evolution without Flyway:** `ddl-auto=update` only ever *adds*
+  columns/tables; it cannot rename/drop safely, which is why the legacy
+  quiz columns remain (nullable, deprecated) and a one-time, idempotent
+  migration service copies legacy quizzes/results into the new model
+  (`LegacyQuizMigrationService`, guarded by `migratedFromResultId`).
+  Adopting Flyway later is the recommended next step before production.
+- **Aggregation in services, not templates:** all statistics are computed
+  in `AnalyticsService` and unit-tested with fixed sample data.
+
+## Existing-data migration
+
+On first startup with an existing MySQL database: new tables/columns are
+added, each legacy single-question quiz row becomes a published quiz with
+one question, and each legacy `QuizResult` (0/100) becomes a submitted
+`Attempt` with the equivalent marks. Legacy rows are left untouched, so
+re-running is a no-op. Demo users `teacher`/`student` are no longer seeded;
+register real accounts (their old plaintext passwords still work once via
+hash-on-first-login, then change them).
+
+## Screenshots
+
+_TODO: add screenshots here (login, teacher quiz editor, student quiz,
+analytics) under `docs/screenshots/`._
+
+## Known limitations
+
+- Legacy single-question quiz columns are retained for migration safety
+  (see above) instead of being dropped by a Flyway migration.
+- No screenshot assets yet; no pagination on the student attempt-history
+  table (teacher lists, notes and attendance are paginated).
