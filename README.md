@@ -158,8 +158,27 @@ hash-on-first-login, then change them).
 
 ## Screenshots
 
-_TODO: add screenshots here (login, teacher quiz editor, student quiz,
-analytics) under `docs/screenshots/`._
+Captured from the running app (throwaway H2 database, demo data):
+
+| Login | Registration |
+|---|---|
+| ![Login](docs/screenshots/01-login.png) | ![Register](docs/screenshots/02-register.png) |
+
+| Teacher dashboard | Quiz editor |
+|---|---|
+| ![Teacher dashboard](docs/screenshots/03-teacher-dashboard.png) | ![Quiz editor](docs/screenshots/04-quiz-editor.png) |
+
+| Teacher quizzes | Student quizzes |
+|---|---|
+| ![Teacher quizzes](docs/screenshots/05-teacher-quizzes.png) | ![Student quizzes](docs/screenshots/06-student-quizzes.png) |
+
+| Taking a quiz | Quiz result |
+|---|---|
+| ![Taking a quiz](docs/screenshots/07-student-quiz-take.png) | ![Quiz result](docs/screenshots/08-quiz-result.png) |
+
+| Teacher analytics | Student analytics |
+|---|---|
+| ![Teacher analytics](docs/screenshots/09-teacher-analytics.png) | ![Student analytics](docs/screenshots/10-student-analytics.png) |
 
 ## Known limitations
 

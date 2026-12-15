@@ -52,6 +52,7 @@ class PageRenderSmokeTest {
             quiz.setTitle("Smoke Quiz");
             quiz.setCreatedBy(teacher);
             quiz.setPublished(true);
+            quiz.setMaxAttempts(10); // result-page and take-page tests share this quiz in any order
             Question q = new Question();
             q.setQuiz(quiz);
             q.setText("2 + 2 = ?");
