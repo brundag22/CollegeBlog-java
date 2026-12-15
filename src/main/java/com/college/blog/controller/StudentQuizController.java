@@ -32,7 +32,7 @@ public class StudentQuizController {
     }
 
     @GetMapping
-    public String list(Model model) {
+    public String list(@RequestParam(defaultValue = "0") int page, Model model) {
         User student = currentUserService.currentUser();
         LocalDateTime now = LocalDateTime.now();
         List<Quiz> openQuizzes = quizRepository.findByPublishedTrue().stream()
@@ -46,7 +46,8 @@ public class StudentQuizController {
         }
         model.addAttribute("quizzes", openQuizzes);
         model.addAttribute("attemptsLeft", attemptsLeft);
-        model.addAttribute("myAttempts", attemptRepository.findByStudentOrderByStartedAtDesc(student));
+        model.addAttribute("myAttempts", attemptRepository.findByStudentOrderByStartedAtDesc(
+                student, org.springframework.data.domain.PageRequest.of(page, 10)));
         return "student-quizzes";
     }
 

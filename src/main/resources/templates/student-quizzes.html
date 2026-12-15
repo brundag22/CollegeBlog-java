@@ -27,7 +27,7 @@
     <table class="table table-bordered bg-white">
         <thead class="table-dark"><tr><th>Quiz</th><th>Status</th><th>Score</th><th>Started</th><th></th></tr></thead>
         <tbody>
-            <tr th:each="a : ${myAttempts}">
+            <tr th:each="a : ${myAttempts.content}">
                 <td th:text="${a.quiz.title}"></td>
                 <td th:text="${a.status}"></td>
                 <td th:text="${a.status.name() == 'IN_PROGRESS' ? '-' : a.score + ' / ' + a.maxScore}"></td>
@@ -37,9 +37,14 @@
                     <a th:if="${a.status.name() == 'IN_PROGRESS'}" th:href="@{/student/quizzes/{id}/start(id=${a.quiz.id})}" class="btn btn-sm btn-warning">Resume</a>
                 </td>
             </tr>
-            <tr th:if="${#lists.isEmpty(myAttempts)}"><td colspan="5" class="text-center text-muted">No attempts yet.</td></tr>
+            <tr th:if="${#lists.isEmpty(myAttempts.content)}"><td colspan="5" class="text-center text-muted">No attempts yet.</td></tr>
         </tbody>
     </table>
+    <nav th:if="${myAttempts.totalPages > 1}">
+        <a class="btn btn-sm btn-outline-primary" th:if="${!myAttempts.first}" th:href="@{/student/quizzes(page=${myAttempts.number - 1})}">Previous</a>
+        <span th:text="'Page ' + (${myAttempts.number} + 1) + ' of ' + ${myAttempts.totalPages}"></span>
+        <a class="btn btn-sm btn-outline-primary" th:if="${!myAttempts.last}" th:href="@{/student/quizzes(page=${myAttempts.number + 1})}">Next</a>
+    </nav>
 </div>
 </body>
 </html>
