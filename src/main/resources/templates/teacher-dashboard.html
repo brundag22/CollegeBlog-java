@@ -1,16 +1,19 @@
-a!DOCTYPE html>
-ahtml xmlns:th="http://www.thymeleaf.org">
-ahead>atitle>Teacher Dashboarda/title>alink href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">a/head>
-abody class="bg-light">
-    anav class="navbar navbar-dark bg-dark">adiv class="container-fluid">aspan class="navbar-brand">Teacher Portala/span>aa href="/logout" class="btn btn-outline-light btn-sm">Logouta/a>a/div>a/nav>
-    adiv class="container mt-5">
-        ah2 th:text="'Welcome, ' + ${teacher.username} + '!'">a/h2>ahr>
-        adiv class="row mt-4">
-            adiv class="col-md-3">adiv class="card shadow p-4 text-center">ah5>Notesa/h5>aa href="/teacher/notes" class="btn btn-primary mt-2">Managea/a>a/div>a/div>
-            adiv class="col-md-3">adiv class="card shadow p-4 text-center">ah5>Assignmentsa/h5>aa href="/teacher/assignments" class="btn btn-success mt-2">Managea/a>a/div>a/div>
-            adiv class="col-md-3">adiv class="card shadow p-4 text-center">ah5>Quizzesa/h5>aa href="/teacher/quizzes" class="btn btn-warning mt-2">Managea/a>a/div>a/div>
-            adiv class="col-md-3">adiv class="card shadow p-4 text-center">ah5>Attendancea/h5>aa href="/teacher/attendance" class="btn btn-danger mt-2">Managea/a>a/div>a/div>
-        a/div>
-    a/div>
-a/body>
-a/html>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Teacher Dashboard</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"></head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark"><div class="container-fluid"><span class="navbar-brand">Teacher Portal</span>
+<form th:action="@{/logout}" method="post" class="m-0"><button type="submit" class="btn btn-outline-light btn-sm">Logout</button></form>
+</div></nav>
+<div class="container mt-5">
+    <h2 th:text="'Welcome, ' + ${teacher.username} + '!'">Welcome!</h2>
+    <hr>
+    <div class="row g-4 mt-3">
+        <div class="col-md-6"><div class="card shadow p-4 text-center"><h5>Notes</h5><a th:href="@{/teacher/notes}" class="btn btn-success mt-2">Manage notes</a></div></div>
+        <div class="col-md-6"><div class="card shadow p-4 text-center"><h5>Assignments</h5><a th:href="@{/teacher/assignments}" class="btn btn-secondary mt-2">Manage assignments</a></div></div>
+        <div class="col-md-6"><div class="card shadow p-4 text-center"><h5>Quizzes</h5><a th:href="@{/teacher/quizzes}" class="btn btn-warning mt-2">Manage quizzes &amp; analytics</a></div></div>
+        <div class="col-md-6"><div class="card shadow p-4 text-center"><h5>Attendance</h5><a th:href="@{/teacher/attendance}" class="btn btn-primary mt-2">Mark attendance</a></div></div>
+    </div>
+</div>
+</body>
+</html>

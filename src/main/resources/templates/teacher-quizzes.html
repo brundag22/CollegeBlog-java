@@ -45,6 +45,12 @@
         </tbody>
     </table>
 
+    <h5 class="mt-4">Subject analytics</h5>
+    <div class="mb-3">
+        <a th:each="s : ${subjects}" th:href="@{/teacher/analytics/subjects/{id}(id=${s.id})}" class="btn btn-outline-dark btn-sm me-2" th:text="${s.name}">Subject</a>
+        <span th:if="${#lists.isEmpty(subjects)}" class="text-muted">No subjects yet (set one on a quiz).</span>
+    </div>
+
     <div class="card shadow mt-4"><div class="card-body">
         <h5>Import questions from CSV</h5>
         <p class="text-muted small mb-2">
